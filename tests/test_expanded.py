@@ -642,6 +642,22 @@ class TestHeroThemes(unittest.TestCase):
         # landing stack shifts down. Chatting is unaffected.
         self.assertIn('.hero:not(.chatting) { transform: translateY(15vh); }', html)
 
+    def test_mobile_brand(self):
+        html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
+        # Round 35: an Arboris title in the top left on mobile, in
+        # the theme's headline font (serif on most themes, monospace
+        # on Phloem). Same brand as the desktop header (bonsai logo
+        # + "Arboris"), aligned with the 36px hamburger row; hidden
+        # on desktop, where the header already shows the brand.
+        self.assertIn('id="mobile-brand"', html)
+        self.assertIn('arboris-logo.webp', html)
+        self.assertIn('#mobile-brand { display: none; }', html)
+        # The mobile rule: fixed top left, same 36px row as the
+        # hamburger, in the theme's headline font.
+        self.assertIn('position: fixed; top: 12px; left: 16px; height: 36px; z-index: 51;', html)
+        self.assertIn('font-family: var(--font-hero); font-size: 19px; font-weight: 700;', html)
+        self.assertIn('letter-spacing: 1.2px; text-transform: uppercase; color: var(--text);', html)
+
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
         # Round 33: under 1100px the header bar is hidden and a
