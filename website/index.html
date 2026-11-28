@@ -8,7 +8,7 @@
 <meta property="og:title" content="Arboris">
 <meta property="og:description" content="Lower-carbon AI chat with right-sized answers and an honest energy estimate.">
 <meta property="og:type" content="website">
-<link rel="icon" href="arboris-logo.webp">
+<link rel="icon" href="arboris-logo.png">
 <style>
 /* ══════════════════════════════════════════════════
    ARBORIS — hero v2
@@ -1611,7 +1611,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}
 
 <header class="hd">
   <div class="hd-l">
-    <div class="logo"><div class="logo-icon" aria-hidden="true"><img src="arboris-logo.webp" alt="" width="28" height="28"></div>Arboris</div>
+    <div class="logo"><div class="logo-icon" aria-hidden="true"><img src="arboris-logo.png" alt="" width="28" height="28"></div>Arboris</div>
     <div class="backend-pill" id="backend-status" title="Live backend status"><span class="backend-dot" id="backend-dot"></span><span id="backend-lbl">Live router</span></div>
   </div>
   <div class="hd-r">
@@ -1645,7 +1645,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}
     </div>
   </div>
 </header>
-<div id="mobile-brand" aria-hidden="true"><img src="arboris-logo.webp" alt="" width="28" height="28">Arboris</div>
+<div id="mobile-brand" aria-hidden="true"><img src="arboris-logo.png" alt="" width="28" height="28">Arboris</div>
   <button type="button" id="menu-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" title="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
 <section class="hero">
@@ -2322,6 +2322,13 @@ var HV_HEAD = [
   'vec2 cpos(){return (gl_FragCoord.xy-0.5*u_res)/min(u_res.x,u_res.y);}',
   /* Elliptical distance from the hero stack, in screen-height units. */
   'float heroDist(){vec2 q=(gl_FragCoord.xy-vec2(0.5,0.52)*u_res)/u_res.y;q.x*=0.62;return length(q);}',
+  /* Portrait centring: on a portrait screen (aspect < 1) a shader
+     that maps x by the height shows only the left slice of its
+     field. This shift is exactly 0 on landscape and square, and
+     centres the visible window on the design's middle (x = 0.5) on
+     portrait. Used by Phloem and Aurora; the cpos() themes and the
+     2D scenes are already centred. */
+  'float portraitShift(){return max(0.0,0.5-0.5*u_res.x/u_res.y);}',
   ''
 ].join('\n');
 
@@ -2409,7 +2416,7 @@ var HV_TOPO_BODY = [
    emerald, teal and indigo, with fine vertical rays. */
 var HV_AURORA = HV_HEAD + [
   'vec3 curtain(vec2 uv,float ar,float off,float t,vec3 c){',
-  '  float x=uv.x*ar;',
+  '  float x=uv.x*ar+portraitShift();',
   '  float wx=x*0.9+1.3*fbm(vec2(x*0.5+off,t*0.5))+t*0.25;',
   '  float band=smoothstep(0.35,0.85,fbm(vec2(wx*1.4,off+t*0.35)));',
   '  float rays=0.55+0.45*noise(vec2(wx*28.0,t*0.6+off));',
@@ -2452,7 +2459,7 @@ var HV_PHLOEM = HV_HEAD + [
   'uniform float u_type;',
   'uniform float u_flow;',
   'void main(){',
-  '  vec2 p=gl_FragCoord.xy/u_res.y;',
+  '  vec2 p=gl_FragCoord.xy/u_res.y; p.x+=portraitShift();',
   '  float wander=(fbm(vec2(p.y*0.9,3.0+u_time*0.012))-0.5)*0.24+(noise(vec2(p.y*3.2,7.0))-0.5)*0.03;',
   '  float x=p.x+wander;',
   '  float N=38.0;',

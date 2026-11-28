@@ -47,6 +47,19 @@ def _jpeg_width(data):
         seg_len = (data[i + 2] << 8) | data[i + 3]
         i += 2 + seg_len
     raise ValueError("no SOF marker found")
+
+
+def _png_info(data):
+    """Return a PNG's (width, height, colour type) from its IHDR
+    chunk. Pure stdlib: the CI runner has no Pillow. Colour type 6
+    is RGBA (the only type with an alpha channel)."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG (missing signature)")
+    if data[12:16] != b"IHDR":
+        raise ValueError("not a PNG (missing IHDR chunk)")
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    return width, height, data[25]
 TOPICS = SPEC["topics"]
 
 
@@ -499,6 +512,23 @@ class TestPhotoBackground(unittest.TestCase):
         # serves them (harmless; the page just does not use them).
         self.assertTrue((ROOT / "website" / "bg-valley.jpg").is_file())
         self.assertTrue((ROOT / "website" / "bg-hills.jpg").is_file())
+
+    def test_logo_is_transparent_png(self):
+        # Round 36: the logo is a PNG of the tree with a transparent
+        # background, so it fits every theme instead of showing a
+        # white square on dark themes. The old RGB WebP is gone.
+        logo = ROOT / "website" / "arboris-logo.png"
+        self.assertTrue(logo.is_file())
+        self.assertFalse((ROOT / "website" / "arboris-logo.webp").is_file())
+        width, height, colour = _png_info(logo.read_bytes())
+        self.assertEqual((width, height), (512, 512))
+        self.assertEqual(colour, 6, "logo PNG must be RGBA (colour type 6)")
+        html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="arboris-logo.png"', html)
+        self.assertNotIn('arboris-logo.webp', html)
+        app = (ROOT / "server" / "app.py").read_text(encoding="utf-8")
+        self.assertIn('"arboris-logo.png"', app)
+        self.assertNotIn('"arboris-logo.webp"', app)
         app = (ROOT / "server" / "app.py").read_text(encoding="utf-8")
         self.assertIn('"bg-valley.jpg"', app)
         self.assertIn('"bg-hills.jpg"', app)
@@ -650,13 +680,40 @@ class TestHeroThemes(unittest.TestCase):
         # + "Arboris"), aligned with the 36px hamburger row; hidden
         # on desktop, where the header already shows the brand.
         self.assertIn('id="mobile-brand"', html)
-        self.assertIn('arboris-logo.webp', html)
+        self.assertIn('arboris-logo.png', html)
         self.assertIn('#mobile-brand { display: none; }', html)
         # The mobile rule: fixed top left, same 36px row as the
         # hamburger, in the theme's headline font.
         self.assertIn('position: fixed; top: 12px; left: 16px; height: 36px; z-index: 51;', html)
         self.assertIn('font-family: var(--font-hero); font-size: 19px; font-weight: 700;', html)
         self.assertIn('letter-spacing: 1.2px; text-transform: uppercase; color: var(--text);', html)
+
+    def test_mobile_themes_show_the_centre(self):
+        html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
+        # Round 37: on a portrait phone every theme shows the centre
+        # of its design, not the left side. Two themes were off:
+        # Phloem mapped p = frag / height, so p.x spanned [0,
+        # aspect] and a 390x844 phone showed only the left 17 of
+        # its 38 fibre lanes; Aurora mapped x = uv.x * aspect, the
+        # same left slice of its curtain field.
+        #
+        # portraitShift() is exactly 0 on landscape and square, so
+        # the desktop look is provably unchanged, and centres the
+        # visible window on the design's middle (x = 0.5) on portrait.
+        self.assertIn("'float portraitShift(){return max(0.0,0.5-0.5*u_res.x/u_res.y);}',", html)
+        self.assertIn("'  vec2 p=gl_FragCoord.xy/u_res.y; p.x+=portraitShift();',", html)
+        self.assertIn("'  float x=uv.x*ar+portraitShift();',", html)
+        # The other GL themes were already centred: Silk, Solaris
+        # and Topo use cpos(), Grain uses a centred p.
+        self.assertIn("vec2 p=cpos()*1.35;", html)
+        self.assertIn("vec2 p=cpos();", html)
+        self.assertIn("vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution.xy)", html)
+        # The 2D scenes are centred by construction: the fallback
+        # pools and the Ink idle emitters wander around 0.5, and
+        # Canopy and Aether seed uniformly across the canvas.
+        self.assertIn("(0.5 + 0.38 * Math.sin(", html)
+        self.assertIn("W * (0.5 + 0.42 * Math.sin(", html)
+        self.assertIn("x: Math.random() * w, y: Math.random() * h,", html)
 
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
