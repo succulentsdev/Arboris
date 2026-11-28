@@ -609,10 +609,39 @@ class TestHeroThemes(unittest.TestCase):
         self.assertIn("classList.remove('theme-dock-open')", html)
         # The toggle swatch follows the theme/palette.
         self.assertIn("getElementById('theme-dock-toggle-sw')", html)
-        # The hero's top clearance only applies while the picker is
-        # open, so the closed state reclaims the space.
-        self.assertIn('html.theme-dock-open .hero { padding-top: 132px; }', html)
-        self.assertEqual(html.count('padding-top: 132px'), 1)
+        # Round 33: the docks open at the bottom on mobile, above
+        # the toggle, not at the top; the hero's top clearance is
+        # gone with the top position.
+        self.assertIn('.theme-dock { top: auto; bottom: 64px;', html)
+        self.assertIn('.palette-dock { top: auto; bottom: 124px;', html)
+        self.assertNotIn('padding-top: 132px', html)
+        self.assertNotIn('padding-top: 124px', html)
+
+    def test_mobile_header_menu(self):
+        html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
+        # Round 33: under 1100px the header bar is hidden and a
+        # hamburger at the top right opens its actions as a dropdown
+        # menu. On desktop the button is hidden and the bar is shown.
+        self.assertIn('id="menu-btn"', html)
+        self.assertIn('aria-expanded="false"', html)
+        self.assertIn('#menu-btn { display: none; }', html)
+        self.assertIn('M4 7h16M4 12h16M4 17h16', html)
+        self.assertIn('.hd { display: contents; }', html)
+        self.assertIn('html.menu-open .hd-r { display: flex; }', html)
+        self.assertIn("classList.toggle('menu-open')", html)
+        self.assertIn("classList.remove('menu-open')", html)
+        # Settings and Copy get menu-only labels; the menu closes
+        # for How / Export / Copy but stays open for the popovers.
+        self.assertIn('class="lbl lbl-menu">Settings</span>', html)
+        self.assertIn('class="lbl lbl-menu">Copy stats</span>', html)
+        self.assertIn("id === 'how-btn' || id === 'export-btn' || id === 'copy-btn'", html)
+        # The header actions are still in the page (the menu shows
+        # them, it does not duplicate them).
+        self.assertIn('id="settings-btn"', html)
+        self.assertIn('id="how-btn"', html)
+        self.assertIn('id="export-btn"', html)
+        self.assertIn('id="copy-btn"', html)
+        self.assertIn('id="profile-btn"', html)
 
 
 class TestThemePalettes(unittest.TestCase):
