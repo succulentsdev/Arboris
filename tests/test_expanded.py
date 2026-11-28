@@ -393,7 +393,7 @@ class TestComposerScreenshotLayout(unittest.TestCase):
         # One glass card: textarea, meta line, toolbar, in that order.
         self.assertLess(html.index('class="ir"'), html.index('class="composer-meta"'))
         self.assertLess(html.index('class="composer-meta"'), html.index('class="composer-toolbar"'))
-        self.assertIn('id="brevity-bar"', html)
+        self.assertIn('id="brevity-select"', html)
         self.assertIn('id="attach-btn"', html)
         self.assertIn('id="mic-btn"', html)
         # The input is a borderless transparent textarea that grows.
@@ -401,19 +401,26 @@ class TestComposerScreenshotLayout(unittest.TestCase):
         self.assertIn('.ir textarea {', html)
         self.assertIn('border: 0; outline: 0; background: transparent;', html)
         self.assertIn('function fitComposer()', html)
-        # Send is a round accent button with an up arrow, on the right
-        # of the toolbar (margin-left: auto).
+        # Send is a round accent button with an up arrow, after the
+        # verbosity dropdown at the end of the toolbar.
         self.assertIn('id="sb"', html)
-        self.assertIn('.composer-toolbar .btn-s { margin-left: auto; }', html)
+        self.assertLess(html.index('id="brevity-select"'), html.index('id="sb"'))
+        self.assertIn('.composer-toolbar .brevity-select-wrap { margin-left: auto; }', html)
         self.assertIn('M12 19V5M5.5 11.5L12 5l6.5 6.5', html)
         self.assertNotIn('>Send</button>', html)
         # Attach / Mic stay circular icon buttons.
         self.assertIn('border-radius: 50%', html)
-        # The brevity buttons are a segmented pill group, not
-        # individual bordered pills.
-        self.assertIn('.brevity-bar {', html)
-        self.assertIn('border-radius: 99px; border: 1px solid var(--border);', html)
-        self.assertIn('.brevity-btn.active { color: var(--accent-fg) }', html)
+        # The verbosity control is one dropdown, Auto by default,
+        # not a segmented pill group.
+        self.assertIn('<option value="auto" selected>Auto</option>', html)
+        self.assertIn('<option value="instant">Instant</option>', html)
+        self.assertIn('<option value="balanced">Balanced</option>', html)
+        self.assertIn('<option value="thorough">Thorough</option>', html)
+        self.assertIn('.brevity-select {', html)
+        self.assertIn('appearance: none;', html)
+        self.assertNotIn('id="brevity-bar"', html)
+        self.assertNotIn('brevity-btn', html)
+        self.assertNotIn('brevity-bar', html)
         self.assertNotIn('class="ip-bar"', html)
         # The hero is a centred stack, full viewport height.
         self.assertIn('min-height: 100svh', html)
@@ -584,6 +591,28 @@ class TestHeroThemes(unittest.TestCase):
         self.assertIn("dock.classList.add('open');", html)
         self.assertIn("class=\"pd-opt", html)
         self.assertIn('heroPaletteApply(tid, pid);', html)
+
+    def test_mobile_dock_toggle(self):
+        html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
+        # Round 32: under 1100px the theme + palette docks hide
+        # behind one tiny bottom-left button (a swatch showing the
+        # current theme/palette). On desktop the button is hidden
+        # and the docks are always visible.
+        self.assertIn('id="theme-dock-toggle"', html)
+        self.assertIn('aria-expanded="false"', html)
+        self.assertIn('id="theme-dock-toggle-sw"', html)
+        self.assertIn('#theme-dock-toggle { display: none; }', html)
+        self.assertIn('html.theme-dock-open .theme-dock { display: flex; }', html)
+        self.assertIn('html.theme-dock-open .palette-dock.open { display: flex; }', html)
+        self.assertIn("classList.toggle('theme-dock-open')", html)
+        # Picking a palette is the final choice: the picker closes.
+        self.assertIn("classList.remove('theme-dock-open')", html)
+        # The toggle swatch follows the theme/palette.
+        self.assertIn("getElementById('theme-dock-toggle-sw')", html)
+        # The hero's top clearance only applies while the picker is
+        # open, so the closed state reclaims the space.
+        self.assertIn('html.theme-dock-open .hero { padding-top: 132px; }', html)
+        self.assertEqual(html.count('padding-top: 132px'), 1)
 
 
 class TestThemePalettes(unittest.TestCase):

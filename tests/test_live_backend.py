@@ -829,7 +829,9 @@ class EntryPointAndSiteTests(unittest.TestCase):
         # 2026-11-25 then removed the speed dropdown and the Clear
         # button, renamed the brevity buttons to Auto / Instant /
         # Balanced / Thorough, and retitled the page Eco-friendly AI.
-        self.assertIn('id="brevity-bar"', html)
+        # Round 32 (2026-11-28) replaced the brevity buttons with
+        # one dropdown, Auto by default.
+        self.assertIn('id="brevity-select"', html)
         self.assertNotIn('id="compress-btn"', html)
         self.assertIn('id="mic-btn"', html)
         self.assertNotIn('id="speed-btn"', html)
@@ -850,11 +852,11 @@ class EntryPointAndSiteTests(unittest.TestCase):
         self.assertIn('Eco-friendly AI', html)
         self.assertNotIn('class="pipeline-strip"', html)
         self.assertNotIn('class="hero-sub"', html)
-        self.assertIn('data-mode="instant"', html)
-        self.assertIn('data-mode="balanced"', html)
-        self.assertIn('data-mode="thorough"', html)
-        self.assertNotIn('data-mode="sprout"', html)
-        self.assertNotIn('data-mode="forest"', html)
+        self.assertIn('value="instant"', html)
+        self.assertIn('value="balanced"', html)
+        self.assertIn('value="thorough"', html)
+        self.assertNotIn('value="sprout"', html)
+        self.assertNotIn('value="forest"', html)
         self.assertNotIn('\U0001f4ce Attach', html)
         self.assertIn('min-height: 100svh', html)  # hero v2: centred stack, full viewport
         self.assertNotIn('id="sim-qpd"', html)
