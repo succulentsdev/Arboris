@@ -647,7 +647,7 @@ body { background: var(--bg); transition: background-color .35s ease, color .35s
   display: inline-flex; gap: 5px; align-items: center;
   width: 672px; max-width: 90%; min-height: 80px; justify-content: center;
 }
-.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); animation: dotpulse 1.2s infinite ease-in-out }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: dotpulse 1.2s infinite ease-in-out }
 .dot:nth-child(2) { animation-delay: .2s }
 .dot:nth-child(3) { animation-delay: .4s }
 @keyframes dotpulse { 0%,80%,100% { transform: scale(.7); opacity: .4 } 40% { transform: scale(1); opacity: 1 } }
@@ -745,8 +745,6 @@ html[data-hero-theme="aurora"] .composer-card:focus-within {
   padding: 0 2px; font: 12.5px/1.45 var(--font-mono); color: var(--muted);
 }
 .ip-preview { color: var(--muted); flex: 1; min-width: 0; text-align: left; transition: color .2s; }
-.ip-preview.active { color: var(--text) }
-.ip-preview .px { color: var(--red); text-decoration: line-through; opacity: .85 }
 .ip-preview:empty, .ip-count:empty { display: none; }
 .ip-count { color: var(--muted); white-space: nowrap; }
 .attach-chip { font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 225px }
@@ -927,6 +925,9 @@ html[data-hero-theme="aurora"] .composer-card:focus-within {
   html.menu-open .hd-r .lbl-menu { display: inline; }
   /* The hero no longer needs room for the fixed header. */
   .hero { padding-top: 32px; }
+  /* The search bar sits about a fifth lower on mobile: the whole
+     landing stack shifts down. Chatting is unaffected. */
+  .hero:not(.chatting) { transform: translateY(15vh); }
   /* The docks hide behind the tiny bottom-left button: on a phone
      they ate the top of the screen. They open at the bottom, above
      the toggle, only while html carries .theme-dock-open. */
@@ -975,9 +976,13 @@ html[data-hero-theme="phloem"] .prompt-chip { font: 500 13px ui-monospace, 'Casc
 #route-viz.rv-leaving { opacity: 0; transform: translateY(20px) scale(0.9); transition: opacity 1.25s ease, transform 1.25s ease; }
 #route-viz.rv-in-chat .rv { margin-left: 4px; margin-right: 0; }
 .rv {
+  /* The loading animation takes its colours from the theme: the wire
+     fill, start dot, glow and lit note are the theme accent, and the
+     lit node is a lighter tint of the same accent, so the strip
+     matches every theme instead of staying fixed amber + mint. */
   --rv-wire: var(--border2, #2A3F33);
-  --rv-current: var(--amber, #E8B54A);
-  --rv-node: #6FBF8E;
+  --rv-current: var(--accent);
+  --rv-node: color-mix(in srgb, var(--accent) 72%, #fff);
   --rv-bg: var(--bg, #0E1813);
   display: flex; align-items: center;
   max-width: 360px; margin: 0; margin-left: 4px; box-sizing: border-box;
@@ -1375,12 +1380,6 @@ html[data-hero-theme="phloem"] .prompt-chip { font: 500 13px ui-monospace, 'Casc
   font-size: 11px;
   color: var(--ink3);
   line-height: 1.45;
-}
-
-/* Zero-model gate typing badge */
-.ip-preview.zero-gate {
-  color: var(--teal);
-  font-weight: 600;
 }
 
 /* ── Features Section (6 Power-Saving Levers) ── */
@@ -3878,19 +3877,10 @@ chatEl.addEventListener('click',function(e){
 });
 
 /* Client-side zero-model gate detector for typing preview */
-function isZeroModelQuery(raw){
-  var s=String(raw||'').trim().replace(/^(?:please\s+)?(?:what is|calculate|compute|work out|convert|how many|how much is)\s+/i,'').replace(/[?!.]+$/,'').trim();
-  if(!s||s.length>100)return false;
-  if(/^-?\d+(?:\.\d+)?\s*%\s*of\s+-?\d+(?:\.\d+)?$/i.test(s))return true;
-  if(/^-?\d+(?:\.\d+)?\s*[a-zA-Z°/]+\s+(?:to|in|into|as)\s+[a-zA-Z°/]+$/i.test(s))return true;
-  if(/^(?:0[xX][0-9a-fA-F]+|0[bB][01]+|0[oO][0-7]+|\d+)\s+(?:to|in|into|as)\s+(?:hex|hexadecimal|bin|binary|dec|decimal|oct|octal)$/i.test(s))return true;
-  if(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\s+(?:to|in|into|as)\s+rgb$/i.test(s))return true;
-  if(/^rgb\s*\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)\s+(?:to|in|into|as)\s+hex$/i.test(s))return true;
-  if(/^[\d\s+\-*/().%]+$/.test(s)&&/[+\-*/%]/.test(s)&&s.indexOf('**')<0&&s.indexOf('//')<0)return true;
-  return false;
-}
-
-/* Live input preview */
+/* Live input feedback: word count and the shrink bar only. The
+   PromptShrink preview text is gone (Round 34): it cluttered the
+   composer while typing. The shrink is still shown after send, as
+   the pill under the user message. */
 var _previewDebounce;
 inputEl.addEventListener('input',function(){
   clearTimeout(_previewDebounce);
@@ -3899,38 +3889,17 @@ inputEl.addEventListener('input',function(){
     updateAutoLabel(raw);
     var wc=raw.trim()?raw.trim().split(/\s+/).length:0;
     cntEl.textContent=wc?wc+' word'+(wc!==1?'s':''):'';
+    var barEl=document.getElementById('shrink-bar');
+    var fillEl=document.getElementById('shrink-bar-fill');
     if(!raw.trim()){
-      prevEl.innerHTML='';prevEl.className='ip-preview';
-      var be=document.getElementById('shrink-bar');if(be)be.classList.remove('active');return;
+      if(barEl)barEl.classList.remove('active');return;
     }
     var shrunk=shrinkPrompt(raw);
-    if(isZeroModelQuery(shrunk||raw)){
-      prevEl.textContent='⚡ Zero-Model Gate: deterministic query — 0 GPU tokens · 0 Wh on send';
-      prevEl.className='ip-preview zero-gate';
-      var barEl0=document.getElementById('shrink-bar');
-      var fillEl0=document.getElementById('shrink-bar-fill');
-      if(barEl0)barEl0.classList.add('active');
-      if(fillEl0)fillEl0.style.width='100%';
-      return;
-    }
     if(shrunk===raw||!shrunk){
-      prevEl.innerHTML='PromptShrink preview: no change (the backend shrinks on send)';
-      prevEl.className='ip-preview';
-      var barEl=document.getElementById('shrink-bar');
       if(barEl)barEl.classList.remove('active');
     } else {
-      var diff=wordDiff(raw,shrunk);
-      var removed=diff?diff.tokens.filter(function(t){return t.t==='r';}).map(function(t){return t.w;}):[];
       var saved=estTokens(raw)-estTokens(shrunk);
-      prevEl.className='ip-preview active';
-      prevEl.innerHTML='';
-      prevEl.appendChild(document.createTextNode('PromptShrink preview: '));
-      if(removed.length){var px=document.createElement('span');px.className='px';px.textContent=removed.join(' ');prevEl.appendChild(px);prevEl.appendChild(document.createTextNode(' '));}
-      if(diff&&diff.added.length){var ad=document.createElement('span');ad.style.cssText='color:var(--amber);font-style:italic';ad.textContent='→ '+diff.added.join(' ');prevEl.appendChild(ad);prevEl.appendChild(document.createTextNode(' '));}
-      var sv=document.createElement('span');sv.style.opacity='.8';sv.textContent='(−'+saved+' tok)';prevEl.appendChild(sv);
       var pct=Math.min(100,Math.round(saved/estTokens(raw)*100));
-      var barEl=document.getElementById('shrink-bar');
-      var fillEl=document.getElementById('shrink-bar-fill');
       if(barEl)barEl.classList.add('active');
       if(fillEl)fillEl.style.width=pct+'%';
     }
@@ -3948,8 +3917,8 @@ function fitComposer(){
 inputEl.addEventListener('input',fitComposer);
 /* Typing state for the background (Phloem reacts to it). */
 inputEl.addEventListener('input',function(){HeroBackground.pulse();});
-/* Prompt chips fill the composer (so the PromptShrink and zero-model
-   previews show); sending stays a deliberate Enter or tap. */
+/* Prompt chips fill the composer; sending stays a deliberate
+   Enter or tap. */
 var promptChipsEl=document.getElementById('prompt-chips');
 if(promptChipsEl)promptChipsEl.addEventListener('click',function(e){
   var chip=e.target.closest?e.target.closest('.prompt-chip'):null;

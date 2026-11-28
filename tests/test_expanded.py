@@ -233,6 +233,22 @@ class TestRouteVizFadeAway(unittest.TestCase):
         self.assertIn("routeVizEl.style.display='block'", flt)
         self.assertIn("routeVizEl.style.visibility='visible'", flt)
 
+    def test_route_colors_follow_the_theme(self):
+        html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
+        # Round 34: the loading animation takes its colours from the
+        # theme accent, not fixed amber + mint. The wire fill, start
+        # dot, glow and lit note are the accent; the lit node is a
+        # lighter tint of the same accent; the typing dots are the
+        # accent too. The unlit wire stays theme-derived (border2)
+        # and the error state stays red.
+        self.assertIn('--rv-current: var(--accent);', html)
+        self.assertIn('--rv-node: color-mix(in srgb, var(--accent) 72%, #fff);', html)
+        self.assertIn('background: var(--accent); animation: dotpulse', html)
+        self.assertNotIn('--rv-current: var(--amber', html)
+        self.assertNotIn('--rv-node: #6FBF8E', html)
+        self.assertNotIn('background: var(--mint); animation: dotpulse', html)
+        self.assertIn('.rv-failed .rv-fill { background: var(--red', html)
+
 
 class TestReceiptScaleAndChatPosition(unittest.TestCase):
     """The receipt scales with the answer, and the composer is at the
@@ -380,8 +396,7 @@ class TestComposerScreenshotLayout(unittest.TestCase):
     (pills on top, bordered input in the middle, action row with a
     rectangular amber "Send" on the right) with a single glass
     container: a borderless transparent textarea on top, a meta line
-    (PromptShrink preview + word count) under it, and a toolbar at
-    the bottom with Attach / Mic on the left, a segmented verbosity
+    (word count) under it, and a toolbar at the bottom with Attach / Mic on the left, a segmented verbosity
     pill in the middle, and a round accent send button on the right.
     The hero is a centred stack (headline, lede, composer, prompt
     chips), full viewport height. No Turbo dropdown: Arboris has no
@@ -422,6 +437,13 @@ class TestComposerScreenshotLayout(unittest.TestCase):
         self.assertNotIn('brevity-btn', html)
         self.assertNotIn('brevity-bar', html)
         self.assertNotIn('class="ip-bar"', html)
+        # Round 34: no PromptShrink preview text while typing. The
+        # word count stays, the shrink bar stays, and the shrink is
+        # still shown after send as the pill under the user message.
+        self.assertNotIn('PromptShrink preview: ', html)
+        self.assertNotIn('isZeroModelQuery', html)
+        self.assertIn('id="ip-prev"', html)
+        self.assertIn('id="shrink-bar"', html)
         # The hero is a centred stack, full viewport height.
         self.assertIn('min-height: 100svh', html)
         self.assertIn('justify-content: center', html)
@@ -616,6 +638,9 @@ class TestHeroThemes(unittest.TestCase):
         self.assertIn('.palette-dock { top: auto; bottom: 124px;', html)
         self.assertNotIn('padding-top: 132px', html)
         self.assertNotIn('padding-top: 124px', html)
+        # Round 34: the search bar sits lower on mobile; the whole
+        # landing stack shifts down. Chatting is unaffected.
+        self.assertIn('.hero:not(.chatting) { transform: translateY(15vh); }', html)
 
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
