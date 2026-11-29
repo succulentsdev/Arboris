@@ -715,6 +715,25 @@ class TestHeroThemes(unittest.TestCase):
         self.assertIn("W * (0.5 + 0.42 * Math.sin(", html)
         self.assertIn("x: Math.random() * w, y: Math.random() * h,", html)
 
+    def test_input_box_independent_of_scroll(self):
+        html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
+        # Round 38: while chatting the hero is a fixed viewport
+        # shell, so no document scroll can move the input box. The
+        # cause was the footer, an in-flow sibling after the hero,
+        # making the page taller than the viewport by ~100px.
+        self.assertIn(".hero.chatting { height: 100vh; height: 100svh; min-height: 0; position: fixed; inset: 0; }", html)
+        # The footer is a landing element: hidden while chatting, so
+        # it adds no scroll height and cannot show through the hero.
+        self.assertIn(".hero.chatting ~ .site-footer { display: none; }", html)
+        # The layout inside the fixed hero is unchanged: the chat
+        # area scrolls internally and the composer stays pinned at
+        # the bottom by the flex column.
+        self.assertIn("overflow-y: auto; display: flex; flex-direction: column;", html)
+        self.assertIn("flex-shrink: 0;", html)
+        # The landing is untouched: the hero is only fixed while
+        # .chatting, and the base hero is still in flow.
+        self.assertIn(".hero {\n  position: relative;", html)
+
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
         # Round 33: under 1100px the header bar is hidden and a

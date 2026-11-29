@@ -571,7 +571,12 @@ body { background: var(--bg); transition: background-color .35s ease, color .35s
   mask-image: linear-gradient(to bottom, transparent, black 56px);
 }
 .hero.chatting .hero-chat-area { opacity: 1; pointer-events: auto }
-.hero.chatting { height: 100vh; height: 100svh; min-height: 0 }
+.hero.chatting { height: 100vh; height: 100svh; min-height: 0; position: fixed; inset: 0; }
+/* The input box is independent of scroll while chatting: the hero
+   is a fixed viewport shell, so no document scroll can move it,
+   and the footer (a landing element) is hidden so it adds no scroll
+   height and cannot show through the hero. The landing is untouched. */
+.hero.chatting ~ .site-footer { display: none; }
 .hero-chat-area::-webkit-scrollbar { width: 5px }
 .hero-chat-area::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px }
 
