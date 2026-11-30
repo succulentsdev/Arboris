@@ -796,6 +796,20 @@ class TestHeroThemes(unittest.TestCase):
         self.assertIn('html[data-hero-theme="grain"]   { --ab-hue2: #db4b8f; }', css)
         self.assertIn('html[data-hero-theme="aether"]  { --ab-hue2: #67e8f9; }', css)
         self.assertNotIn("--ab-hue2: #38bdf8;", css)
+        # Round 41: Crystal reads as a slab, not a faint outline. The
+        # wires are brighter (26% front, 22% back), the viewpoint is
+        # 260px above so the top face shows, the corner edges stay
+        # visible to the bottom-right, the face is lit from the top,
+        # and a soft accent glow lifts the box (12% at rest, 24% on
+        # hover). Still well under Classic's 62%/46%.
+        self.assertIn("--ab-wire: color-mix(in srgb, var(--accent) 26%, transparent);", css)
+        self.assertIn("--ab-wire-back: color-mix(in srgb, var(--accent) 22%, transparent);", css)
+        self.assertIn('[data-bubble="crystal"] .mr { --ab-depth: 55px; --ab-r: 5px; --ab-tail: 2px; --vy: 260px; }', css)
+        self.assertIn('[data-bubble="crystal"] .mr .bubble { --lift: 10px; --ab-glow: 12%;', css)
+        self.assertIn('[data-bubble="crystal"] .mr:hover .bubble { --lift: 26px; --ab-glow: 24%; }', css)
+        self.assertIn("background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%), var(--ab-cr-fill);", css)
+        self.assertIn("0 0 24px color-mix(in srgb, var(--accent) var(--ab-glow), transparent);", css)
+        self.assertIn('[data-bubble="crystal"] .ab-e-br { left: calc(100% - var(--c)); top: calc(100% - var(--c)); opacity: .5; }', css)
 
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")

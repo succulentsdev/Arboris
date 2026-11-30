@@ -24,8 +24,8 @@
   --ab-lg-rim: rgba(255,255,255,.34); --ab-lg-rim-lo: rgba(255,255,255,.07);
 
   /* Crystal: wireframe */
-  --ab-wire: color-mix(in srgb, var(--accent) 18%, transparent);
-  --ab-wire-back: color-mix(in srgb, var(--accent) 11%, transparent);
+  --ab-wire: color-mix(in srgb, var(--accent) 26%, transparent);
+  --ab-wire-back: color-mix(in srgb, var(--accent) 22%, transparent);
   --ab-wire-dim: color-mix(in srgb, var(--accent) 3%, transparent);
   --ab-cr-fill: rgba(255,255,255,.025);
 
@@ -128,18 +128,20 @@ html:not([data-bubble]) .ab-prism { display: none; }
 }
 
 /* ── 3. Crystal: quiet 3D wireframe ──────────────────────────────────────
-   55px deep, sharp 5px corners. Lines at 11-18% so they recede behind
-   the text. Only the top and left edges catch the light; bottom and right
-   are near zero, front and back. Corner edges: top-left strongest,
-   bottom-right nearly gone. 2.5% fill. Seen from 160px above. */
-[data-bubble="crystal"] .mr { --ab-depth: 55px; --ab-r: 5px; --ab-tail: 2px; --vy: 160px; }
+   55px deep, sharp 5px corners. Lines at 22-26% so the extrusion reads
+   as a slab, still well under Classic's 62%. Only the bottom and right
+   edges are near zero; the back face and the corner edges stay visible.
+   The face is lit from the top (accent 6% fading out) over the 2.5%
+   fill, and a soft accent glow (24px blur, 12% at rest, 24% on hover)
+   lifts the box off the background. Seen from 260px above. */
+[data-bubble="crystal"] .mr { --ab-depth: 55px; --ab-r: 5px; --ab-tail: 2px; --vy: 260px; }
 [data-bubble="crystal"] .mr.user { max-width: 58%; }
-[data-bubble="crystal"] .mr .bubble { --lift: 10px; text-shadow: var(--ab-text-lift); }
-@media (hover: hover) { [data-bubble="crystal"] .mr:hover .bubble { --lift: 26px; } }
-[data-bubble="crystal"] .mr:focus-within .bubble { --lift: 26px; }
+[data-bubble="crystal"] .mr .bubble { --lift: 10px; --ab-glow: 12%; text-shadow: var(--ab-text-lift); }
+@media (hover: hover) { [data-bubble="crystal"] .mr:hover .bubble { --lift: 26px; --ab-glow: 24%; } }
+[data-bubble="crystal"] .mr:focus-within .bubble { --lift: 26px; --ab-glow: 24%; }
 [data-bubble="crystal"] .mr .bubble::before {
-  background: var(--ab-cr-fill);
-  box-shadow: inset 1px 1px 0 var(--ab-wire), inset -1px -1px 0 var(--ab-wire-dim);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%), var(--ab-cr-fill);
+  box-shadow: inset 1px 1px 0 var(--ab-wire), inset -1px -1px 0 var(--ab-wire-dim), 0 0 24px color-mix(in srgb, var(--accent) var(--ab-glow), transparent);
 }
 [data-bubble="crystal"] .ab-prism i:last-of-type {
   box-shadow: inset 1px 1px 0 var(--ab-wire-back), inset -1px -1px 0 var(--ab-wire-dim);
@@ -152,9 +154,9 @@ html:not([data-bubble]) .ab-prism { display: none; }
 }
 [data-bubble="crystal"] .mr.bot .ab-e-bl, [data-bubble="crystal"] .mr.user .ab-e-br { --c: calc(var(--ab-tail) * .293); }
 [data-bubble="crystal"] .ab-e-tl { left: var(--c); top: var(--c); }
-[data-bubble="crystal"] .ab-e-tr { left: calc(100% - var(--c)); top: var(--c); opacity: .6; }
-[data-bubble="crystal"] .ab-e-bl { left: var(--c); top: calc(100% - var(--c)); opacity: .35; }
-[data-bubble="crystal"] .ab-e-br { left: calc(100% - var(--c)); top: calc(100% - var(--c)); opacity: .12; }
+[data-bubble="crystal"] .ab-e-tr { left: calc(100% - var(--c)); top: var(--c); opacity: .8; }
+[data-bubble="crystal"] .ab-e-bl { left: var(--c); top: calc(100% - var(--c)); opacity: .6; }
+[data-bubble="crystal"] .ab-e-br { left: calc(100% - var(--c)); top: calc(100% - var(--c)); opacity: .5; }
 
 /* ── 4. Crystal Classic: bold 3D wireframe ──────────────────────────────
    The wireframe as it stood before the quieter Crystal pass. 55px deep,
