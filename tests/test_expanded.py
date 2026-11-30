@@ -821,6 +821,11 @@ class TestHeroThemes(unittest.TestCase):
         self.assertNotIn("--ab-cr-fill: rgba(31,36,33,.025);", css)
         self.assertNotIn("--ab-cr-fill: rgba(255,255,255,.025);", css)
         self.assertIn("background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%), var(--ab-cr-fill);", css)
+        # Round 43: Crystal Classic gets the haze too, lighter than
+        # Crystal's 45%, so its bold wireframe stays dominant and the
+        # back face still reads through it.
+        self.assertIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 30%, transparent);", css)
+        self.assertIn('[data-bubble="crystal-classic"] .mr .bubble::before {\n  background: var(--ab-cc-fill);', css)
 
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
