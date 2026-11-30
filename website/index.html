@@ -567,11 +567,14 @@ body { background: var(--bg); transition: background-color .35s ease, color .35s
   justify-content: flex-end; text-align: left;
   opacity: 0; pointer-events: none; transition: opacity .25s;
   min-height: 0;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 56px);
-  mask-image: linear-gradient(to bottom, transparent, black 56px);
 }
 .hero.chatting .hero-chat-area { opacity: 1; pointer-events: auto }
 .hero.chatting { height: 100vh; height: 100svh; min-height: 0; position: fixed; inset: 0; }
+/* Backdrop blur fix (Round 39): the top fade lives on the hero while
+   chatting, not on the chat area, so the bubble profiles' backdrop
+   blur can see the background layer, which now lives inside the hero.
+   Same 56px fade, same place. */
+.hero.chatting { -webkit-mask-image: linear-gradient(to bottom, transparent, black 56px); mask-image: linear-gradient(to bottom, transparent, black 56px); }
 /* The input box is independent of scroll while chatting: the hero
    is a fixed viewport shell, so no document scroll can move it,
    and the footer (a landing element) is hidden so it adds no scroll
@@ -862,6 +865,28 @@ html[data-hero-theme="aurora"] .composer-card:focus-within {
   white-space: nowrap; margin-left: 4px;
 }
 
+/* Bubble profile picker: a compact select in the theme dock, next to
+   the theme swatches. Switches the 3D bubble profile via
+   ArborisBubbles.set(). */
+.bubble-select-wrap {
+  position: relative; display: inline-flex; align-items: center;
+  margin-left: 8px; padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+.bubble-select-wrap::after {
+  content: ''; position: absolute; right: 3px; top: 50%; width: 7px; height: 7px;
+  border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+.bubble-select {
+  appearance: none; -webkit-appearance: none;
+  background: transparent; border: 0; outline: none;
+  color: var(--muted); font: 600 12px var(--font-body);
+  cursor: pointer; padding: 6px 18px 6px 2px;
+}
+.bubble-select:hover { color: var(--text); }
+.bubble-select option { color: var(--ink); background: var(--surface); }
+
 /* ── Palette slideout: opens above the theme dock when the active
    theme has palettes, one button per palette. ── */
 .palette-dock {
@@ -963,7 +988,7 @@ html[data-hero-theme="aurora"] .composer-card:focus-within {
   .theme-dock, .palette-dock { display: none; }
   html.theme-dock-open .theme-dock { display: flex; }
   html.theme-dock-open .palette-dock.open { display: flex; }
-  .theme-dock { top: auto; bottom: 64px; left: 50%; transform: translateX(-50%); padding: 2px; }
+  .theme-dock { top: auto; bottom: 64px; left: 50%; transform: translateX(-50%); padding: 2px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 32px); }
   .palette-dock { top: auto; bottom: 124px; left: 50%; transform: translateX(-50%) translateY(8px); }
   .palette-dock.open { transform: translateX(-50%) translateY(0); }
   .td-name { display: none; }
@@ -1608,11 +1633,9 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}
 .meth-tab.active { background: var(--mint-soft); color: var(--mint); border-color: var(--mint-border) }
 .meth-panel[hidden] { display: none }
 </style>
+<link rel="stylesheet" href="arboris-bubbles.css">
 </head>
 <body>
-<div id="bg-stage" aria-hidden="true"></div>
-<div id="bg-scrim" aria-hidden="true"></div>
-<div id="bg-grain" aria-hidden="true"></div>
 
 <header class="hd">
   <div class="hd-l">
@@ -1654,6 +1677,9 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}
   <button type="button" id="menu-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" title="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
 <section class="hero">
+  <div id="bg-stage" aria-hidden="true"></div>
+  <div id="bg-scrim" aria-hidden="true"></div>
+  <div id="bg-grain" aria-hidden="true"></div>
   <div class="hero-landing">
     <h1 class="hero-title"><em>Eco-friendly AI</em></h1>
     <p class="hero-lede">Right-sized answers, with an honest estimate of the energy each one used.</p>
@@ -1717,6 +1743,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}
   <button type="button" class="td-opt" data-hero-theme="grain" aria-pressed="false" aria-label="Grain Gradient theme" title="Grain Gradient"><span class="td-sw" style="--a:#db4b8f;--b:#3f3cbb" aria-hidden="true"></span></button>
   <button type="button" class="td-opt" data-hero-theme="aether" aria-pressed="false" aria-label="Aether Flow theme" title="Aether Flow"><span class="td-sw" style="--a:#5eead4;--b:#0a1218" aria-hidden="true"></span></button>
   <span class="td-name" id="theme-dock-name" aria-hidden="true">Topographic Pulse</span>
+  <span class="bubble-select-wrap"><select class="bubble-select" id="bubble-select" aria-label="Chat bubble style"><option value="crystal">Crystal</option><option value="crystal-classic">Classic</option><option value="pebble">Pebble</option><option value="lantern">Lantern</option></select></span>
 </div>
 
 <div class="palette-dock" id="palette-dock" role="group" aria-label="Theme palette">
@@ -3858,7 +3885,8 @@ function attachUserShrinkDiff(urow,raw){
   var pill=document.createElement('button');
   pill.type='button';
   pill.className='shrink-pill';
-  pill.textContent='✂ PromptShrink −'+saved+' tok';
+  pill.textContent='shrunk −'+saved+' tok';
+  pill.setAttribute('aria-label','PromptShrink saved '+saved+' tokens');
   pill.title='Click to view trimmed filler words';
   pill.setAttribute('aria-expanded','false');
   pill.addEventListener('click',function(){
@@ -4657,6 +4685,22 @@ function sendLive(raw,display,expandOf){
     });
     obs.observe(chatEl, {childList: true});
   }
+})();
+</script>
+<script src="arboris-bubbles.js"></script>
+<script>
+/* Bubble profile picker (Round 39): syncs the theme-dock select with
+   the saved profile and switches via ArborisBubbles. */
+(function () {
+  var sel = document.getElementById('bubble-select');
+  if (!sel) return;
+  if (typeof ArborisBubbles === 'undefined') {
+    var wrap = sel.closest('.bubble-select-wrap');
+    if (wrap) wrap.style.display = 'none';
+    return;
+  }
+  sel.value = ArborisBubbles.get() || 'crystal';
+  sel.addEventListener('change', function () { ArborisBubbles.set(sel.value); });
 })();
 </script>
 </body>

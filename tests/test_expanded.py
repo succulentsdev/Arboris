@@ -734,6 +734,50 @@ class TestHeroThemes(unittest.TestCase):
         # .chatting, and the base hero is still in flow.
         self.assertIn(".hero {\n  position: relative;", html)
 
+    def test_bubble_profiles(self):
+        html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
+        css = (ROOT / "website" / "arboris-bubbles.css").read_text(encoding="utf-8")
+        js = (ROOT / "website" / "arboris-bubbles.js").read_text(encoding="utf-8")
+        app = (ROOT / "server" / "app.py").read_text(encoding="utf-8")
+        # Round 39: four selectable 3D bubble profiles, loaded as
+        # they are from the handoff files. The CSS loads after the
+        # site's own <style> block so its same-specificity rules win;
+        # the JS loads at the end of <body>.
+        self.assertIn('</style>\n<link rel="stylesheet" href="arboris-bubbles.css">', html)
+        self.assertIn('<script src="arboris-bubbles.js"></script>', html)
+        self.assertIn('"arboris-bubbles.css", "arboris-bubbles.js"', app)
+        # The files are the handoff's, unedited: four profiles, a
+        # MutationObserver that rebuilds the 3D body while streaming,
+        # and the chat container at #chat.
+        for name in ("crystal", "crystal-classic", "pebble", "lantern"):
+            self.assertIn(name, css)
+            self.assertIn("'" + name + "'", js)
+        self.assertIn("new MutationObserver", js)
+        self.assertIn("var CHAT_SELECTOR = '#chat';", js)
+        self.assertIn("ArborisBubbles.set", js)
+        # With no data-bubble the CSS changes nothing: its bubble
+        # rules are scoped under [data-bubble].
+        self.assertIn("[data-bubble] .mr .bubble", css)
+        self.assertNotIn("\n.mr .bubble {", css)
+        # Backdrop blur fix: the background layers live inside .hero
+        # now, and the top fade lives on .hero.chatting, not on the
+        # chat area, so the profiles' backdrop blur can see the
+        # background. Same 56px fade, same place.
+        self.assertIn('<section class="hero">\n  <div id="bg-stage"', html)
+        self.assertIn('<div id="bg-scrim" aria-hidden="true"></div>', html)
+        self.assertIn('<div id="bg-grain" aria-hidden="true"></div>', html)
+        self.assertIn(".hero.chatting { -webkit-mask-image: linear-gradient(to bottom, transparent, black 56px); mask-image: linear-gradient(to bottom, transparent, black 56px); }", html)
+        area = re.search(r"^\.hero-chat-area \{[^}]*\}", html, re.M).group(0)
+        self.assertNotIn("mask-image", area)
+        # The picker sits in the theme dock with the theme controls
+        # and switches via ArborisBubbles.set() on change.
+        self.assertIn('<select class="bubble-select" id="bubble-select" aria-label="Chat bubble style">', html)
+        self.assertIn("sel.addEventListener('change', function () { ArborisBubbles.set(sel.value); });", html)
+        # The PromptShrink pill reads "shrunk -N tok" with the
+        # PromptShrink aria-label.
+        self.assertIn("pill.textContent='shrunk −'+saved+' tok';", html)
+        self.assertIn("pill.setAttribute('aria-label','PromptShrink saved '+saved+' tokens');", html)
+
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
         # Round 33: under 1100px the header bar is hidden and a

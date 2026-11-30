@@ -1,0 +1,260 @@
+/* ==========================================================================
+   Arboris chat bubble profiles: Crystal, Crystal Classic, Pebble, Lantern
+   --------------------------------------------------------------------------
+   Turn on with <html data-bubble="crystal | crystal-classic | pebble | lantern">
+   (arboris-bubbles.js sets it). With no data-bubble attribute this file
+   changes nothing, so the site's own bubbles stay as they are.
+
+   Every colour comes from the site's theme tokens (--accent, --bg,
+   --surface, --surface-2) plus one second hue per theme (--ab-hue2), so
+   each profile follows whichever html[data-hero-theme] is active.
+
+   Every bubble is a real 3D body: a front face (.bubble::before) plus 16
+   slices stacked behind it (.ab-prism > i) and four corner edges
+   (.ab-prism > b), all added by arboris-bubbles.js.
+   ========================================================================== */
+
+/* ── 1. Tokens (dark themes) ─────────────────────────────────────────── */
+:root {
+  --ab-hue2: #3fb8c9;                                   /* Canopy */
+  --ab-text-lift: 0 1px 2px rgba(0,0,0,.35);
+
+  /* liquid glass highlights (Pebble, Lantern) */
+  --ab-lg-hi: rgba(255,255,255,.17); --ab-lg-lo: rgba(255,255,255,.05);
+  --ab-lg-rim: rgba(255,255,255,.34); --ab-lg-rim-lo: rgba(255,255,255,.07);
+
+  /* Crystal: wireframe */
+  --ab-wire: color-mix(in srgb, var(--accent) 18%, transparent);
+  --ab-wire-back: color-mix(in srgb, var(--accent) 11%, transparent);
+  --ab-wire-dim: color-mix(in srgb, var(--accent) 3%, transparent);
+  --ab-cr-fill: rgba(255,255,255,.025);
+
+  /* Crystal Classic: frosted glass */
+  --ab-glass: rgba(255,255,255,.04);
+  --ab-glass-blur: blur(40px) saturate(1.4);
+  --ab-user-line: color-mix(in srgb, var(--accent) 15%, transparent);
+  --ab-slice-a: 4.5%;
+  --ab-prism-rim: rgba(255,255,255,.07);
+  --ab-prism-shadow: 0 18px 40px -12px rgba(0,0,0,.45);
+
+  /* Pebble: stone, mixed from the theme's own surfaces and accent */
+  --ab-stone: color-mix(in srgb, var(--surface) 88%, var(--accent));
+  --ab-stone-hi: color-mix(in srgb, var(--surface-2, var(--surface)) 85%, var(--accent));
+  --ab-stone-side: color-mix(in srgb, var(--bg) 85%, var(--accent));
+  --ab-stone-deep: var(--bg);
+  --ab-stone-user: color-mix(in srgb, var(--surface) 70%, var(--accent));
+  --ab-stone-user-hi: color-mix(in srgb, var(--surface-2, var(--surface)) 65%, var(--accent));
+  --ab-stone-user-side: color-mix(in srgb, var(--bg) 72%, var(--accent));
+  --ab-stone-shadow: rgba(0,0,0,.55);
+
+  /* Lantern */
+  --ab-lantern-glow: 0 0 14px color-mix(in srgb, var(--accent) 17%, transparent);
+}
+
+/* Second hue for each theme, taken from its background. Tune freely. */
+html[data-hero-theme="silk"]    { --ab-hue2: #7fae8c; }
+html[data-hero-theme="topo"]    { --ab-hue2: #38bdf8; }
+html[data-hero-theme="aurora"]  { --ab-hue2: #818cf8; }
+html[data-hero-theme="ink"]     { --ab-hue2: #94a3b8; }
+html[data-hero-theme="phloem"]  { --ab-hue2: #ff7a3d; }
+
+/* Light theme */
+html[data-hero-theme="solaris"] {
+  --ab-hue2: #c9a227;
+  --ab-text-lift: none;
+  --ab-lg-hi: rgba(255,255,255,.34); --ab-lg-lo: rgba(255,255,255,.14);
+  --ab-lg-rim: rgba(255,255,255,.9); --ab-lg-rim-lo: rgba(31,36,33,.08);
+  --ab-cr-fill: rgba(31,36,33,.025);
+  --ab-glass: rgba(255,255,255,.32);
+  --ab-user-line: color-mix(in srgb, var(--accent) 18%, transparent);
+  --ab-slice-a: 3.75%;
+  --ab-prism-rim: rgba(255,255,255,.6);
+  --ab-prism-shadow: 0 18px 40px -12px rgba(70,57,30,.22);
+  --ab-stone-shadow: rgba(70,57,30,.28);
+  --ab-lantern-glow: none;
+}
+
+/* ── 2. Shared 3D body ───────────────────────────────────────────────── */
+/* Each row is seen from 1200px away. For the three "straight" profiles
+   the viewpoint sits --vx/--vy px left of and above the row's centre,
+   so faces stay flat and square while the top (and side) show. */
+[data-bubble] .mr {
+  --ang: 0deg; --tilt: 0deg; --lift: 0px; --vx: 0px; --vy: 0px;
+  --ab-depth: 24px; --ab-r: 22px; --ab-tail: 4px;
+  perspective: 1200px;
+  perspective-origin: calc(50% - var(--vx)) calc(50% - var(--vy));
+}
+[data-bubble] .mr .bubble {
+  position: relative;
+  background: none; border: 0; box-shadow: none;
+  border-radius: var(--ab-r) var(--ab-r) var(--ab-r) var(--ab-tail);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt)) rotateY(var(--ang)) translateZ(var(--lift));
+  transition: transform .35s cubic-bezier(.2,.7,.2,1);
+}
+[data-bubble] .mr.user .bubble { border-radius: var(--ab-r) var(--ab-r) var(--ab-tail) var(--ab-r); }
+[data-bubble] .mr .bubble::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; transform: translateZ(-.5px);
+}
+[data-bubble] .mr.bot .bubble.err::before { box-shadow: inset 0 0 0 1px rgba(240,112,104,.45); }
+.ab-prism {
+  position: absolute; inset: 0; border-radius: inherit;
+  transform-style: preserve-3d; pointer-events: none;
+}
+.ab-prism i {
+  position: absolute; inset: 0; border-radius: inherit;
+  transform: translateZ(calc(var(--i) * var(--ab-depth) / -16));
+}
+.ab-prism b { display: none; }
+html:not([data-bubble]) .ab-prism { display: none; }
+
+/* Straight profiles: each row is exactly as wide as its bubble, so the
+   viewpoint is the same for every bubble. */
+[data-bubble="crystal"] .mr.bot, [data-bubble="pebble"] .mr.bot, [data-bubble="lantern"] .mr.bot {
+  width: fit-content; max-width: 78%;
+}
+[data-bubble="crystal"] .mr.user, [data-bubble="pebble"] .mr.user, [data-bubble="lantern"] .mr.user {
+  align-self: flex-end; width: fit-content; max-width: 65%;
+}
+[data-bubble="crystal"] .mr .bubble, [data-bubble="pebble"] .mr .bubble, [data-bubble="lantern"] .mr .bubble { max-width: none; }
+
+/* New bubbles swing up into place (transform only; a fade would flatten
+   the 3D body while it ran). */
+[data-bubble] .mr .bubble.ab-enter { animation: abIn .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes abIn {
+  from { transform: rotateX(40deg) rotateY(var(--ang)) translateY(24px) translateZ(var(--lift)); }
+  to   { transform: rotateX(var(--tilt)) rotateY(var(--ang)) translateZ(var(--lift)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bubble] .mr .bubble { transition: none; animation: none !important; }
+}
+
+/* ── 3. Crystal: quiet 3D wireframe ──────────────────────────────────────
+   55px deep, sharp 5px corners. Lines at 11-18% so they recede behind
+   the text. Only the top and left edges catch the light; bottom and right
+   are near zero, front and back. Corner edges: top-left strongest,
+   bottom-right nearly gone. 2.5% fill. Seen from 160px above. */
+[data-bubble="crystal"] .mr { --ab-depth: 55px; --ab-r: 5px; --ab-tail: 2px; --vy: 160px; }
+[data-bubble="crystal"] .mr.user { max-width: 58%; }
+[data-bubble="crystal"] .mr .bubble { --lift: 10px; text-shadow: var(--ab-text-lift); }
+@media (hover: hover) { [data-bubble="crystal"] .mr:hover .bubble { --lift: 26px; } }
+[data-bubble="crystal"] .mr:focus-within .bubble { --lift: 26px; }
+[data-bubble="crystal"] .mr .bubble::before {
+  background: var(--ab-cr-fill);
+  box-shadow: inset 1px 1px 0 var(--ab-wire), inset -1px -1px 0 var(--ab-wire-dim);
+}
+[data-bubble="crystal"] .ab-prism i:last-of-type {
+  box-shadow: inset 1px 1px 0 var(--ab-wire-back), inset -1px -1px 0 var(--ab-wire-dim);
+}
+[data-bubble="crystal"] .ab-prism b {
+  --c: calc(var(--ab-r) * .293);
+  display: block; position: absolute; width: 1px; height: var(--ab-depth); margin-left: -.5px;
+  background: linear-gradient(var(--ab-wire), var(--ab-wire-back));
+  transform-origin: 50% 0; transform: rotateX(-90deg);
+}
+[data-bubble="crystal"] .mr.bot .ab-e-bl, [data-bubble="crystal"] .mr.user .ab-e-br { --c: calc(var(--ab-tail) * .293); }
+[data-bubble="crystal"] .ab-e-tl { left: var(--c); top: var(--c); }
+[data-bubble="crystal"] .ab-e-tr { left: calc(100% - var(--c)); top: var(--c); opacity: .6; }
+[data-bubble="crystal"] .ab-e-bl { left: var(--c); top: calc(100% - var(--c)); opacity: .35; }
+[data-bubble="crystal"] .ab-e-br { left: calc(100% - var(--c)); top: calc(100% - var(--c)); opacity: .12; }
+
+/* ── 4. Crystal Classic: frosted glass prism ─────────────────────────────
+   24px thick. The face blurs the scene; the body is tinted slices that
+   shift from the accent to the theme's second hue toward the back. Each
+   bubble is turned 8deg inward and tipped back 5deg. */
+[data-bubble="crystal-classic"] .mr { --ab-depth: 24px; --ab-r: 22px; --ab-tail: 4px; --tilt: -5deg; }
+[data-bubble="crystal-classic"] .mr.bot { --ang: 8deg; }
+[data-bubble="crystal-classic"] .mr.user { --ang: -8deg; }
+[data-bubble="crystal-classic"] .mr .bubble { --lift: 10px; text-shadow: var(--ab-text-lift); }
+@media (hover: hover) { [data-bubble="crystal-classic"] .mr:hover .bubble { --lift: 26px; } }
+[data-bubble="crystal-classic"] .mr:focus-within .bubble { --lift: 26px; }
+[data-bubble="crystal-classic"] .mr .bubble::before {
+  background: var(--ab-glass);
+  -webkit-backdrop-filter: var(--ab-glass-blur); backdrop-filter: var(--ab-glass-blur);
+}
+[data-bubble="crystal-classic"] .mr.user .bubble::before { border: 1px solid var(--ab-user-line); }
+[data-bubble="crystal-classic"] .ab-prism i {
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent), var(--ab-hue2) calc(var(--i) * 5.25%)) var(--ab-slice-a), transparent);
+}
+[data-bubble="crystal-classic"] .ab-prism i:last-of-type {
+  box-shadow: inset 0 0 0 1px var(--ab-prism-rim), var(--ab-prism-shadow);
+}
+
+/* ── 5. Pebble: polished stone as smoked glass ───────────────────────────
+   36px thick, face about 70% see-through. Walls start 75% see-through and
+   fade out toward the back. Seen from 205px above. Hover raises one;
+   pressing sinks it. */
+[data-bubble="pebble"] .mr { --ab-depth: 36px; --ab-r: 14px; --ab-tail: 4px; --vy: 205px; }
+@media (hover: hover) { [data-bubble="pebble"] .mr:hover .bubble { --lift: 4px; } }
+[data-bubble="pebble"] .mr:focus-within .bubble { --lift: 4px; }
+[data-bubble="pebble"] .mr .bubble:active { --lift: -5px; transition-duration: .12s; }
+[data-bubble="pebble"] .mr .bubble::before {
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--ab-stone-hi) 35%, transparent),
+    color-mix(in srgb, var(--ab-stone) 27%, transparent) 55%);
+  box-shadow: inset 0 1px 0 var(--ab-lg-rim), inset 0 0 0 1px var(--ab-lg-rim-lo);
+  -webkit-backdrop-filter: saturate(1.3); backdrop-filter: saturate(1.3);
+}
+[data-bubble="pebble"] .mr.user .bubble::before {
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--ab-stone-user-hi) 37%, transparent),
+    color-mix(in srgb, var(--ab-stone-user) 29%, transparent) 55%);
+}
+[data-bubble="pebble"] .ab-prism i {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb,
+    color-mix(in srgb, var(--ab-stone-side), var(--ab-stone-deep) calc(var(--i) * 6%))
+    calc(25% - var(--i) * 1.5%), transparent);
+}
+[data-bubble="pebble"] .mr.user .ab-prism i {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb,
+    color-mix(in srgb, var(--ab-stone-user-side), var(--ab-stone-deep) calc(var(--i) * 6%))
+    calc(25% - var(--i) * 1.5%), transparent);
+}
+[data-bubble="pebble"] .ab-prism i:last-of-type { box-shadow: 0 18px 28px -12px var(--ab-stone-shadow); }
+
+/* ── 6. Lantern: hollow box of light ─────────────────────────────────────
+   58px deep. Hairline frames front and back, faint contour lines between,
+   a soft core of light inside. Colours at half strength. Seen from 300px
+   above and 110px left, so the top and left side show. Hover lights the
+   face. */
+[data-bubble="lantern"] .mr { --ab-depth: 58px; --ab-r: 8px; --ab-tail: 2px; --vx: 110px; --vy: 300px; }
+[data-bubble="lantern"] .mr .bubble {
+  --ga: 0; --lc: var(--accent);
+  text-shadow: var(--ab-lantern-glow);
+  transition: transform .18s ease-out;
+}
+[data-bubble="lantern"] .mr.user .bubble { --lc: var(--ab-hue2); }
+@media (hover: hover) { [data-bubble="lantern"] .mr:hover .bubble { --lift: 8px; --ga: 1; } }
+[data-bubble="lantern"] .mr:focus-within .bubble { --lift: 8px; --ga: 1; }
+[data-bubble="lantern"] .mr .bubble::before {
+  background:
+    radial-gradient(circle at 30% 0%, color-mix(in srgb, var(--lc) calc(4% + var(--ga) * 5%), transparent), transparent 60%),
+    linear-gradient(160deg, var(--ab-lg-hi), var(--ab-lg-lo) 50%),
+    color-mix(in srgb, var(--lc) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lc) 20%, transparent);
+  box-shadow: inset 1px 1px 0 var(--ab-lg-rim-lo), 0 0 24px color-mix(in srgb, var(--lc) 8%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(1.4); backdrop-filter: blur(6px) saturate(1.4);
+}
+[data-bubble="lantern"] .ab-prism i { border: 1px solid color-mix(in srgb, var(--lc) 4%, transparent); }
+[data-bubble="lantern"] .ab-prism i:nth-of-type(8) {
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--lc) 8%, transparent), transparent 72%);
+}
+[data-bubble="lantern"] .ab-prism i:last-of-type {
+  border-color: color-mix(in srgb, var(--lc) 17%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--lc) 6%, transparent);
+}
+
+/* Browsers without backdrop-filter: give the glass faces a little more
+   body so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --ab-glass: rgba(255,255,255,.10); }
+  html[data-hero-theme="solaris"] { --ab-glass: rgba(255,255,255,.78); }
+}
+
+/* ── 7. Crystal spacing ──────────────────────────────────────────────────
+   The energy receipt (.mm) sits 12px under the answer so it reads as
+   separate metadata, and turns get 5px more room. Selectors match the
+   current site markup (.turn rows inside .hero-chat-area). */
+[data-bubble="crystal"] .turn { gap: 12px; }
+[data-bubble="crystal"] .hero-chat-area { gap: 21px; }
