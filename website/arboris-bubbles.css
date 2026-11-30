@@ -137,7 +137,9 @@ html:not([data-bubble]) .ab-prism { display: none; }
    fading out) over that haze. A soft accent glow (24px blur, 12% at
    rest, 24% on hover) lifts the box off the background. No
    backdrop-filter on the face: the standard box has none, and a blur
-   there would soften the corner struts. Seen from 260px above. */
+   there would soften the corner struts. Seen from 260px above. The
+   outline is a real border, not an inset box-shadow, so it
+   anti-aliases smoothly on the rounded corners under the tilt. */
 [data-bubble="crystal"] .mr { --ab-depth: 55px; --ab-r: 5px; --ab-tail: 2px; --vy: 260px; }
 [data-bubble="crystal"] .mr.user { max-width: 58%; }
 [data-bubble="crystal"] .mr .bubble { --lift: 10px; --ab-glow: 12%; text-shadow: var(--ab-text-lift); }
@@ -145,10 +147,17 @@ html:not([data-bubble]) .ab-prism { display: none; }
 [data-bubble="crystal"] .mr:focus-within .bubble { --lift: 26px; --ab-glow: 24%; }
 [data-bubble="crystal"] .mr .bubble::before {
   background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%), var(--ab-cr-fill);
-  box-shadow: inset 1px 1px 0 var(--ab-wire), inset -1px -1px 0 var(--ab-wire-dim), 0 0 24px color-mix(in srgb, var(--accent) var(--ab-glow), transparent);
+  border-top: 1px solid var(--ab-wire);
+  border-left: 1px solid var(--ab-wire);
+  border-bottom: 1px solid var(--ab-wire-dim);
+  border-right: 1px solid var(--ab-wire-dim);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) var(--ab-glow), transparent);
 }
 [data-bubble="crystal"] .ab-prism i:last-of-type {
-  box-shadow: inset 1px 1px 0 var(--ab-wire-back), inset -1px -1px 0 var(--ab-wire-dim);
+  border-top: 1px solid var(--ab-wire-back);
+  border-left: 1px solid var(--ab-wire-back);
+  border-bottom: 1px solid var(--ab-wire-dim);
+  border-right: 1px solid var(--ab-wire-dim);
 }
 [data-bubble="crystal"] .ab-prism b {
   --c: calc(var(--ab-r) * .293);
@@ -172,16 +181,18 @@ html:not([data-bubble]) .ab-prism { display: none; }
    background behind it, closer to Pebble's stone and the standard
    box's near-opaque glass. It stays a haze, not a solid: 20% of the
    background still shows through. The bold wireframe stays dominant
-   and the corner edges still read. Hover lifts the box. */
+   and the corner edges still read. Hover lifts the box. The 1px line
+   is a real border, not an inset box-shadow, so it anti-aliases
+   smoothly on the rounded corners under the tilt. */
 [data-bubble="crystal-classic"] .mr { --ab-depth: 55px; --ab-r: 22px; --ab-tail: 4px; --tilt: -7.5deg; }
 [data-bubble="crystal-classic"] .mr .bubble { --lift: 10px; text-shadow: var(--ab-text-lift); }
 @media (hover: hover) { [data-bubble="crystal-classic"] .mr:hover .bubble { --lift: 26px; } }
 [data-bubble="crystal-classic"] .mr:focus-within .bubble { --lift: 26px; }
 [data-bubble="crystal-classic"] .mr .bubble::before {
   background: var(--ab-cc-fill);
-  box-shadow: inset 0 0 0 1px var(--ab-cc-wire);
+  border: 1px solid var(--ab-cc-wire);
 }
-[data-bubble="crystal-classic"] .ab-prism i:last-of-type { box-shadow: inset 0 0 0 1px var(--ab-cc-wire-back); }
+[data-bubble="crystal-classic"] .ab-prism i:last-of-type { border: 1px solid var(--ab-cc-wire-back); }
 [data-bubble="crystal-classic"] .ab-prism b {
   --c: calc(var(--ab-r) * .293);
   display: block; position: absolute; width: 1px; height: var(--ab-depth); margin-left: -.5px;

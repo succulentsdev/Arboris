@@ -833,6 +833,20 @@ class TestHeroThemes(unittest.TestCase):
         self.assertNotIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 45%, transparent);", css)
         self.assertNotIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 30%, transparent);", css)
         self.assertIn('[data-bubble="crystal-classic"] .mr .bubble::before {\n  background: var(--ab-cc-fill);', css)
+        # Round 46: the wireframe outlines are real borders, not inset
+        # box-shadows, so they anti-alias smoothly on the rounded
+        # corners under the 3D tilt. Crystal keeps its two-tone outline
+        # (bright top/left, dim bottom/right) as per-side borders and
+        # its glow as the only box-shadow; Classic's equal-weight
+        # outline is one border, front and back.
+        self.assertIn('[data-bubble="crystal"] .mr .bubble::before {\n  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%), var(--ab-cr-fill);\n  border-top: 1px solid var(--ab-wire);', css)
+        self.assertIn('  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) var(--ab-glow), transparent);', css)
+        self.assertIn('[data-bubble="crystal"] .ab-prism i:last-of-type {\n  border-top: 1px solid var(--ab-wire-back);', css)
+        self.assertIn('  border: 1px solid var(--ab-cc-wire);', css)
+        self.assertIn('[data-bubble="crystal-classic"] .ab-prism i:last-of-type { border: 1px solid var(--ab-cc-wire-back); }', css)
+        self.assertNotIn('box-shadow: inset 1px 1px 0 var(--ab-wire), inset -1px -1px 0 var(--ab-wire-dim), 0 0 24px', css)
+        self.assertNotIn('box-shadow: inset 0 0 0 1px var(--ab-cc-wire);', css)
+        self.assertNotIn('box-shadow: inset 0 0 0 1px var(--ab-cc-wire-back);', css)
 
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
