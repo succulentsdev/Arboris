@@ -32,7 +32,7 @@
   /* Crystal Classic: bold wireframe */
   --ab-cc-wire: color-mix(in srgb, var(--accent) 62%, transparent);
   --ab-cc-wire-back: color-mix(in srgb, var(--accent) 46%, transparent);
-  --ab-cc-fill: color-mix(in srgb, var(--surface) 30%, transparent);
+  --ab-cc-fill: color-mix(in srgb, var(--surface) 45%, transparent);
 
   /* Pebble: stone, mixed from the theme's own surfaces and accent */
   --ab-stone: color-mix(in srgb, var(--surface) 88%, var(--accent));
@@ -167,8 +167,9 @@ html:not([data-bubble]) .ab-prism { display: none; }
    22px corners. An equal-weight 1px accent line traces all four
    sides of the front (62%) and the back (46%), and four corner edges join
    them. Straight on, tipped back 7.5deg so the top of the box shows.
-   The face carries a lighter haze than Crystal's, the theme's surface
-   at 30%, so the bold wireframe stays dominant and the back face still
+   The face carries the same haze as Crystal's, the theme's surface
+   at 45%, so the text sits on the same hazy flat surface in both
+   profiles. The bold wireframe stays dominant and the back face still
    reads through it. Hover lifts the box. */
 [data-bubble="crystal-classic"] .mr { --ab-depth: 55px; --ab-r: 22px; --ab-tail: 4px; --tilt: -7.5deg; }
 [data-bubble="crystal-classic"] .mr .bubble { --lift: 10px; text-shadow: var(--ab-text-lift); }
