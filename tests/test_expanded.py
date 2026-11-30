@@ -777,6 +777,25 @@ class TestHeroThemes(unittest.TestCase):
         # PromptShrink aria-label.
         self.assertIn("pill.textContent='shrunk −'+saved+' tok';", html)
         self.assertIn("pill.setAttribute('aria-label','PromptShrink saved '+saved+' tokens');", html)
+        # Round 40: Crystal Classic is the bold wireframe (55px deep,
+        # 22px corners, no fill, 62%/46% accent lines, tipped back
+        # 7.5deg), not the frosted glass, and every profile's rows
+        # are fit-content.
+        self.assertIn("--ab-cc-wire: color-mix(in srgb, var(--accent) 62%, transparent);", css)
+        self.assertIn("--ab-cc-wire-back: color-mix(in srgb, var(--accent) 46%, transparent);", css)
+        self.assertIn('[data-bubble="crystal-classic"] .mr { --ab-depth: 55px; --ab-r: 22px; --ab-tail: 4px; --tilt: -7.5deg; }', css)
+        self.assertNotIn("--ab-glass", css)
+        self.assertNotIn("--ab-glass-blur", css)
+        self.assertIn('[data-bubble="crystal"] .mr.bot, [data-bubble="crystal-classic"] .mr.bot, [data-bubble="pebble"] .mr.bot, [data-bubble="lantern"] .mr.bot {', css)
+        # Round 40: the second hue matches each theme. Topo's default
+        # palette is Mono (grays only), so its hue is a gray from
+        # that palette, not sky blue; Grain and Aether get their own
+        # hues from their backgrounds instead of falling back to
+        # Canopy's teal.
+        self.assertIn('html[data-hero-theme="topo"]    { --ab-hue2: #bfbfc9; }', css)
+        self.assertIn('html[data-hero-theme="grain"]   { --ab-hue2: #db4b8f; }', css)
+        self.assertIn('html[data-hero-theme="aether"]  { --ab-hue2: #67e8f9; }', css)
+        self.assertNotIn("--ab-hue2: #38bdf8;", css)
 
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
