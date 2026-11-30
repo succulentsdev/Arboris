@@ -824,8 +824,13 @@ class TestHeroThemes(unittest.TestCase):
         # Round 43/44: Crystal Classic gets the haze too. Round 43
         # used a lighter 30%; Grant corrected it, he wants the same
         # hazy flat surface the text sits on as Crystal's, so Round
-        # 44 matches Crystal's 45%. The bold wireframe stays dominant.
-        self.assertIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 45%, transparent);", css)
+        # 44 matched Crystal's 45%. Round 45: Grant's screenshot
+        # showed 45% is nearly invisible on a dark theme, the
+        # background shows straight through, so Classic's face is
+        # now the surface at 80%, a solid hazy panel closer to the
+        # other profiles. The bold wireframe stays dominant.
+        self.assertIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 80%, transparent);", css)
+        self.assertNotIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 45%, transparent);", css)
         self.assertNotIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 30%, transparent);", css)
         self.assertIn('[data-bubble="crystal-classic"] .mr .bubble::before {\n  background: var(--ab-cc-fill);', css)
 
