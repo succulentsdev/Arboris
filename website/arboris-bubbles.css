@@ -27,7 +27,7 @@
   --ab-wire: color-mix(in srgb, var(--accent) 26%, transparent);
   --ab-wire-back: color-mix(in srgb, var(--accent) 22%, transparent);
   --ab-wire-dim: color-mix(in srgb, var(--accent) 3%, transparent);
-  --ab-cr-fill: rgba(255,255,255,.025);
+  --ab-cr-fill: color-mix(in srgb, var(--surface) 45%, transparent);
 
   /* Crystal Classic: bold wireframe */
   --ab-cc-wire: color-mix(in srgb, var(--accent) 62%, transparent);
@@ -66,7 +66,6 @@ html[data-hero-theme="solaris"] {
   --ab-text-lift: none;
   --ab-lg-hi: rgba(255,255,255,.34); --ab-lg-lo: rgba(255,255,255,.14);
   --ab-lg-rim: rgba(255,255,255,.9); --ab-lg-rim-lo: rgba(31,36,33,.08);
-  --ab-cr-fill: rgba(31,36,33,.025);
   --ab-stone-shadow: rgba(70,57,30,.28);
   --ab-lantern-glow: none;
 }
@@ -131,9 +130,13 @@ html:not([data-bubble]) .ab-prism { display: none; }
    55px deep, sharp 5px corners. Lines at 22-26% so the extrusion reads
    as a slab, still well under Classic's 62%. Only the bottom and right
    edges are near zero; the back face and the corner edges stay visible.
-   The face is lit from the top (accent 6% fading out) over the 2.5%
-   fill, and a soft accent glow (24px blur, 12% at rest, 24% on hover)
-   lifts the box off the background. Seen from 260px above. */
+   The face carries the standard chat box's haze, the theme's own
+   surface at 45%, veiling the background and the back face while the
+   depth still reads through it, and it is lit from the top (accent 6%
+   fading out) over that haze. A soft accent glow (24px blur, 12% at
+   rest, 24% on hover) lifts the box off the background. No
+   backdrop-filter on the face: the standard box has none, and a blur
+   there would soften the corner struts. Seen from 260px above. */
 [data-bubble="crystal"] .mr { --ab-depth: 55px; --ab-r: 5px; --ab-tail: 2px; --vy: 260px; }
 [data-bubble="crystal"] .mr.user { max-width: 58%; }
 [data-bubble="crystal"] .mr .bubble { --lift: 10px; --ab-glow: 12%; text-shadow: var(--ab-text-lift); }

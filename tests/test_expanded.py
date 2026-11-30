@@ -810,6 +810,17 @@ class TestHeroThemes(unittest.TestCase):
         self.assertIn("background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%), var(--ab-cr-fill);", css)
         self.assertIn("0 0 24px color-mix(in srgb, var(--accent) var(--ab-glow), transparent);", css)
         self.assertIn('[data-bubble="crystal"] .ab-e-br { left: calc(100% - var(--c)); top: calc(100% - var(--c)); opacity: .5; }', css)
+        # Round 42: Crystal's face carries the standard chat box's
+        # haze, the theme's own surface at 45%, veiling the background
+        # and the back face while the depth still reads through it.
+        # No backdrop-filter on the face (the standard box has none,
+        # and a blur there would soften the corner struts). The fill
+        # uses var(--surface), so it is theme-correct on its own and
+        # the old Solaris dark-tint override is gone.
+        self.assertIn("--ab-cr-fill: color-mix(in srgb, var(--surface) 45%, transparent);", css)
+        self.assertNotIn("--ab-cr-fill: rgba(31,36,33,.025);", css)
+        self.assertNotIn("--ab-cr-fill: rgba(255,255,255,.025);", css)
+        self.assertIn("background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%), var(--ab-cr-fill);", css)
 
     def test_mobile_header_menu(self):
         html = (ROOT / "website" / "index.html").read_text(encoding="utf-8")
