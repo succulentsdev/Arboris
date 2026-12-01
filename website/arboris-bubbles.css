@@ -32,7 +32,6 @@
   /* Crystal Classic: bold wireframe */
   --ab-cc-wire: color-mix(in srgb, var(--accent) 62%, transparent);
   --ab-cc-wire-back: color-mix(in srgb, var(--accent) 46%, transparent);
-  --ab-cc-fill: color-mix(in srgb, var(--surface) 80%, transparent);
 
   /* Pebble: stone, mixed from the theme's own surfaces and accent */
   --ab-stone: color-mix(in srgb, var(--surface) 88%, var(--accent));
@@ -176,21 +175,24 @@ html:not([data-bubble]) .ab-prism { display: none; }
    22px corners. An equal-weight 1px accent line traces all four
    sides of the front (62%) and the back (46%), and four corner edges join
    them. Straight on, tipped back 7.5deg so the top of the box shows.
-   The face carries a much stronger haze than Crystal's, the theme's
-   surface at 80%, so it reads as a solid hazy panel that covers the
-   background behind it, closer to Pebble's stone and the standard
-   box's near-opaque glass. It stays a haze, not a solid: 20% of the
-   background still shows through. The bold wireframe stays dominant
-   and the corner edges still read. Hover lifts the box. The 1px line
-   is a real border, not an inset box-shadow, so it anti-aliases
-   smoothly on the rounded corners under the tilt. */
+   The face is Lantern's semi-opaque glass, a touch more transparent:
+   a soft accent light at the top, the same white glass sheen, an
+   accent base, and a 5px backdrop blur, so the text sits on a
+   luminous surface rather than a flat dark panel. The bold wireframe
+   stays dominant and the corner edges still read. Hover lifts the
+   box. The 1px line is a real border, not an inset box-shadow, so it
+   anti-aliases smoothly on the rounded corners under the tilt. */
 [data-bubble="crystal-classic"] .mr { --ab-depth: 55px; --ab-r: 22px; --ab-tail: 4px; --tilt: -7.5deg; }
 [data-bubble="crystal-classic"] .mr .bubble { --lift: 10px; text-shadow: var(--ab-text-lift); }
 @media (hover: hover) { [data-bubble="crystal-classic"] .mr:hover .bubble { --lift: 26px; } }
 [data-bubble="crystal-classic"] .mr:focus-within .bubble { --lift: 26px; }
 [data-bubble="crystal-classic"] .mr .bubble::before {
-  background: var(--ab-cc-fill);
+  background:
+    radial-gradient(circle at 30% 0%, color-mix(in srgb, var(--accent) 3%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--ab-lg-hi), var(--ab-lg-lo) 50%),
+    color-mix(in srgb, var(--accent) 3%, transparent);
   border: 1px solid var(--ab-cc-wire);
+  -webkit-backdrop-filter: blur(5px) saturate(1.3); backdrop-filter: blur(5px) saturate(1.3);
 }
 [data-bubble="crystal-classic"] .ab-prism i:last-of-type { border: 1px solid var(--ab-cc-wire-back); }
 [data-bubble="crystal-classic"] .ab-prism b {

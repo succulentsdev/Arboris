@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   var PROFILES = ['crystal', 'crystal-classic', 'pebble', 'lantern'];
-  var DEFAULT = 'crystal';
+  var DEFAULT = 'crystal-classic';
   var KEY = 'arboris-bubble-profile';
   var SLICES = 16;
   var CHAT_SELECTOR = '#chat';            /* the element that holds .turn / .mr rows */

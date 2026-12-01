@@ -755,6 +755,11 @@ class TestHeroThemes(unittest.TestCase):
         self.assertIn("new MutationObserver", js)
         self.assertIn("var CHAT_SELECTOR = '#chat';", js)
         self.assertIn("ArborisBubbles.set", js)
+        # Round 47: Crystal Classic is the default profile for a
+        # fresh visitor (the JS DEFAULT and the picker fallback
+        # match); a saved profile still wins over the default.
+        self.assertIn("var DEFAULT = 'crystal-classic';", js)
+        self.assertIn("sel.value = ArborisBubbles.get() || 'crystal-classic';", html)
         # With no data-bubble the CSS changes nothing: its bubble
         # rules are scoped under [data-bubble].
         self.assertIn("[data-bubble] .mr .bubble", css)
@@ -829,10 +834,14 @@ class TestHeroThemes(unittest.TestCase):
         # background shows straight through, so Classic's face is
         # now the surface at 80%, a solid hazy panel closer to the
         # other profiles. The bold wireframe stays dominant.
-        self.assertIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 80%, transparent);", css)
-        self.assertNotIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 45%, transparent);", css)
-        self.assertNotIn("--ab-cc-fill: color-mix(in srgb, var(--surface) 30%, transparent);", css)
-        self.assertIn('[data-bubble="crystal-classic"] .mr .bubble::before {\n  background: var(--ab-cc-fill);', css)
+        # Round 47: Classic's face is Lantern's semi-opaque glass
+        # instead, a touch more transparent (accent 3% vs Lantern's
+        # 4%, blur 5px vs 6px), so the 80% surface fill is gone.
+        # Classic is also the default profile now (see the JS
+        # assertion below).
+        self.assertNotIn("--ab-cc-fill:", css)
+        self.assertIn('[data-bubble="crystal-classic"] .mr .bubble::before {\n  background:\n    radial-gradient(circle at 30% 0%, color-mix(in srgb, var(--accent) 3%, transparent), transparent 60%),', css)
+        self.assertIn('    color-mix(in srgb, var(--accent) 3%, transparent);\n  border: 1px solid var(--ab-cc-wire);\n  -webkit-backdrop-filter: blur(5px) saturate(1.3); backdrop-filter: blur(5px) saturate(1.3);', css)
         # Round 46: the wireframe outlines are real borders, not inset
         # box-shadows, so they anti-alias smoothly on the rounded
         # corners under the 3D tilt. Crystal keeps its two-tone outline
